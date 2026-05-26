@@ -1,0 +1,16 @@
+import { NextRequest, NextResponse } from "next/server";
+import { draftOutreachEmail, scoreVendorForOpportunity } from "../../../lib/matching";
+import type { Opportunity, Vendor } from "../../../lib/types";
+
+export async function POST(request: NextRequest) {
+  const { opportunity, vendor } = (await request.json()) as { opportunity: Opportunity; vendor: Vendor };
+
+  if (!opportunity || !vendor) {
+    return NextResponse.json({ error: "Missing opportunity or vendor" }, { status: 400 });
+  }
+
+  const match = scoreVendorForOpportunity(vendor, opportunity);
+  const draft = draftOutreachEmail(opportunity, match);
+
+  return NextResponse.json({ match, draft });
+}
